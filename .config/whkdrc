@@ -1,19 +1,42 @@
 .shell powershell
 
+# Window navigation and workspace controls. All workspaces are configured untiled.
+
+# Win+Arrow changes focus without moving or resizing windows.
 win + left  : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus left
 win + right : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus right
 win + up    : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus up
 win + down  : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus down
 
-win + alt + 1 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus-workspace 0
-win + alt + 2 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus-workspace 1
-win + alt + 3 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus-workspace 2
-win + alt + 4 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus-workspace 3
+# Workspaces: Super+1..0 focuses 1..10; Super+Shift+1..0 moves the focused window.
+win + 1 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus-workspace 0
+win + 2 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus-workspace 1
+win + 3 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus-workspace 2
+win + 4 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus-workspace 3
+win + 5 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus-workspace 4
+win + 6 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus-workspace 5
+win + 7 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus-workspace 6
+win + 8 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus-workspace 7
+win + 9 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus-workspace 8
+win + 0 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" focus-workspace 9
+win + shift + 1 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" move-to-workspace 0
+win + shift + 2 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" move-to-workspace 1
+win + shift + 3 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" move-to-workspace 2
+win + shift + 4 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" move-to-workspace 3
+win + shift + 5 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" move-to-workspace 4
+win + shift + 6 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" move-to-workspace 5
+win + shift + 7 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" move-to-workspace 6
+win + shift + 8 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" move-to-workspace 7
+win + shift + 9 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" move-to-workspace 8
+win + shift + 0 : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" move-to-workspace 9
+win + ctrl + alt + left  : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" cycle-workspace previous
+win + ctrl + alt + right : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" cycle-workspace next
+win + ctrl + alt + shift + left  : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" cycle-move-to-workspace previous
+win + ctrl + alt + shift + right : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" cycle-move-to-workspace next
 
-win + ctrl + left  : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" resize-axis horizontal decrease
-win + ctrl + right : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" resize-axis horizontal increase
-win + ctrl + up    : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" resize-axis vertical decrease
-win + ctrl + down  : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" resize-axis vertical increase
+# Window controls.
+win + v : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" toggle-float
+win + w : & "$Env:ProgramFiles\komorebi\bin\komorebic.exe" close
 
 win + ctrl + alt + j : $candidates = @(); if ($Env:WHKD_CONFIG_HOME) { $candidates += Join-Path (Split-Path $Env:WHKD_CONFIG_HOME -Parent) "sh\ps1\ffmpeg-screen-record.ps1" }; $candidates += Join-Path $HOME ".dotfiles\sh\ps1\ffmpeg-screen-record.ps1"; $candidates += "C:\msys64\home\ok\.dotfiles\sh\ps1\ffmpeg-screen-record.ps1"; $script = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1; if ($script) { Start-Process powershell.exe -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$script`" -Workspace 1" }
 win + alt + j : $candidates = @(); if ($Env:WHKD_CONFIG_HOME) { $candidates += Join-Path (Split-Path $Env:WHKD_CONFIG_HOME -Parent) "sh\ps1\ffmpeg-screen-record.ps1" }; $candidates += Join-Path $HOME ".dotfiles\sh\ps1\ffmpeg-screen-record.ps1"; $candidates += "C:\msys64\home\ok\.dotfiles\sh\ps1\ffmpeg-screen-record.ps1"; $script = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1; if ($script) { Start-Process powershell.exe -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$script`" -Workspace 1" }
