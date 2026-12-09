@@ -30,6 +30,12 @@
   :init
   (cua-mode 1))
 
+;; Render common emoji aliases (for example :rocket:) as well as Unicode emoji.
+;; Unicode glyph coverage itself is configured in init.el.
+(use-package emojify
+  :straight t
+  :hook (after-init . global-emojify-mode))
+
 (use-package dirvish
   :straight t)
 
