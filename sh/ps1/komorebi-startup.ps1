@@ -2,7 +2,9 @@ param(
     [switch]$Install,
     [switch]$Uninstall,
     [switch]$NoBar,
-    [switch]$NoWhkd
+    [switch]$WithBar,
+    [switch]$NoWhkd,
+    [switch]$Restart
 )
 
 Set-StrictMode -Version Latest
@@ -16,6 +18,7 @@ $WhkdConfig = Join-Path $ConfigRoot "whkdrc"
 $KomorebiBin = Join-Path $env:ProgramFiles "komorebi\bin"
 $Komorebic = Join-Path $KomorebiBin "komorebic.exe"
 $ShortcutName = "komorebi-dotfiles.lnk"
+$StartBar = $WithBar -and -not $NoBar
 
 function Get-StartupShortcutPath {
     $startup = [Environment]::GetFolderPath("Startup")
@@ -53,7 +56,9 @@ if ($Install) {
     $shortcut = $shell.CreateShortcut($shortcutPath)
     $shortcut.TargetPath = Get-WindowsPowerShellPath
     $shortcutArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$PSCommandPath`"")
-    if ($NoBar) {
+    if ($StartBar) {
+        $shortcutArgs += "-WithBar"
+    } else {
         $shortcutArgs += "-NoBar"
     }
     if ($NoWhkd) {
@@ -77,16 +82,34 @@ if (-not (Test-Path $KomorebiConfig)) {
     throw "komorebi.json was not found at $KomorebiConfig"
 }
 
-if ($NoBar) {
+if (-not $StartBar) {
     Get-Process komorebi-bar -ErrorAction SilentlyContinue | Stop-Process -Force
 }
 
 $env:KOMOREBI_CONFIG_HOME = $KomorebiConfigHome
 $env:WHKD_CONFIG_HOME = $ConfigRoot
+$env:Path = "$KomorebiBin;$env:Path"
 
-$startArgs = @("start", "--config", $KomorebiConfig)
+# v0.1.41 can pass the quoted --config value through to komorebi.exe as a
+# literal argument. KOMOREBI_CONFIG_HOME is already set above and is the
+# version-stable way to select this repository's komorebi.json.
+$startArgs = @("start")
 
-if (-not $NoBar) {
+if ($Restart) {
+    # `komorebic stop` uses the same IPC socket that can be unavailable when a
+    # stale/elevated instance is present. Stop accessible processes directly so
+    # a restart actually loads this configuration.
+    Get-Process komorebi, komorebi-bar, whkd -ErrorAction SilentlyContinue |
+        Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 500
+
+    $remaining = Get-Process komorebi -ErrorAction SilentlyContinue
+    if ($remaining) {
+        throw "komorebi is still running. Close it (or run this script from an elevated PowerShell if it was started elevated), then retry with -Restart."
+    }
+}
+
+if ($StartBar) {
     $bar = Join-Path $KomorebiBin "komorebi-bar.exe"
     if (Test-Path $bar) {
         $startArgs += "--bar"
@@ -125,11 +148,12 @@ if (-not $NoWhkd) {
 & $Komorebic @startArgs
 
 if ($Whkd) {
-    $whkdProcesses = @(Get-CimInstance Win32_Process -Filter "name='whkd.exe'" -ErrorAction SilentlyContinue)
-    $hasDesiredWhkd = $whkdProcesses | Where-Object { $_.CommandLine -like "*$WhkdConfig*" } | Select-Object -First 1
+    # CIM process inspection can be denied on managed Windows installs, which
+    # previously caused duplicate whkd instances. A running whkd is sufficient
+    # outside an explicit restart; -Restart has already stopped it above.
+    $hasDesiredWhkd = Get-Process whkd -ErrorAction SilentlyContinue | Select-Object -First 1
 
     if (-not $hasDesiredWhkd) {
-        $whkdProcesses | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
         Start-Process $Whkd -ArgumentList @("--config", $WhkdConfig) -WindowStyle Hidden
     }
 }
