@@ -1,2 +1,2 @@
 #!/bin/bash
-find . -type f ! -name "*.mp4*" -delete
+2find . -type f ! -name "*.mp4*" -delete

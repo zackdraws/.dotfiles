@@ -1,25 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
 chunk_seconds=600
 output_parent=""
-
 usage() {
   cat <<'EOF'
 Usage: split_video_10min.sh [-o output_dir] video [video ...]
-
 Split each video into 10-minute chunks with ffmpeg.
-
 Options:
   -o, --output-dir DIR  Put chunk folders inside DIR
   -h, --help            Show this help
-
 Examples:
   split_video_10min.sh movie.mp4
   split_video_10min.sh -o chunks *.mp4
 EOF
 }
-
 if ! command -v ffmpeg >/dev/null 2>&1; then
   echo "Error: ffmpeg must be installed and available on PATH." >&2
   exit 1
