@@ -949,3 +949,7 @@ for displaying videos typing in DISPLAY=:0 and the command and it will display o
 - Default categories: `Inbox`, `Action`, `Projects`, `Finance`, `Receipts`, `Art`, `Family`, `Newsletters`, `Archive`, `Sent`, `Drafts`, `Trash`.
 - Use `g` shortcuts to open categories: `gi` Inbox, `ga` Action, `gp` Projects, `gf` Finance, `gr` Receipts, `gt` Art, `gy` Family, `gn` Newsletters, `gx` Archive.
 - Use comma shortcuts to move mail: `,a` Action, `,p` Projects, `,f` Finance, `,r` Receipts, `,t` Art, `,y` Family, `,n` Newsletters, `,x` Archive.
+
+Blender note -
+
+use n for seperate camera in different window
