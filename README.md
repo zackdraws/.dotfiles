@@ -297,7 +297,7 @@ find . -maxdepth 1 -type f ! -name "*.mkv" ! -name "*.mp4" ! -name "*.tar" ! -na
 ```
 cd - /usr/local/bin/ (changes the directory to usr/local/bin)
 ```
-## 3.4.2   Allow scrtipts
+## 3.4.2   Allow scripts
 
 in order to run scripts the permissions need to be changed run 
 
@@ -487,7 +487,7 @@ New-Item -ItemType SymbolicLink -Path $tvpaintConfigDir -Target "$dotfilesDir\tv
 - **Windows ** if you are on windows use Win+G to set the location 
 - I set mine to **c/P/Captures** 
 - * (the alternative - win-G doesn't always work and sometimes requires xbox game bar isn't installed.)
-
+- for Linux use the record script 
 
 ## Summary
 

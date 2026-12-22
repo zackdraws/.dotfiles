@@ -1,0 +1,13 @@
+services:
+  hledger:
+    user: "1000:1000"
+    image: dastapov/hledger
+    environment:
+      - HLEDGER_JOURNAL_FILE=/data/all.journal
+      - HLEDGER_ARGS=--allow=edit
+    ports:
+      - "5000:5000"
+    volumes:
+      - "${HOME}/journals:/data"
+      - ~/journals:/data
+    restart: unless-stopped

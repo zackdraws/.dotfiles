@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+output="${1:-$HOME/name.mp4}"
+
+if command -v cygpath >/dev/null 2>&1; then
+  output="$(cygpath -w "$output")"
+elif command -v wslpath >/dev/null 2>&1; then
+  output="$(wslpath -w "$output")"
+fi
+
+ffmpeg -f x11grab -video_size 1920x1080 -framerate 30 -i :0.0 "$output.mp4"
+
+##ffmpeg -f x11grab  -framerate 30 -i desktop "$output"

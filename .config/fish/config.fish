@@ -85,5 +85,5 @@ function watch-clipboard --description "Automatically convert Windows paths in c
         sleep 0.5
     end
 end
-oh-my-posh init fish | source
+
 oh-my-posh init fish --config ~/.config/oh-my-posh/themes/bubbles.omp.json | source

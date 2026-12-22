@@ -70,3 +70,4 @@ chsh -s "$(command -v fish)" || true
 echo "install scoop (PowerShell)"
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -Command \
 "if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) { iwr -useb get.scoop.sh | iex }"
+sudo ln -s ~/.dotfiles/.config/feh/feh.desktop /usr/share/applications/feh.desktop
