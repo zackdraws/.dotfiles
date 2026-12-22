@@ -1,0 +1,9 @@
+(() => {
+  const want = /\.(mp4|mov|zip|rar|7z|pdf|blend|c4d|srt|vtt)(\?|$)|vimeo|wistia|youtu|\/download/i;
+  const urls = [...document.querySelectorAll('a[href], iframe[src], video[src], source[src]')]
+    .map(e => e.href || e.src)
+    .filter(u => u.startsWith('http') && want.test(u));
+  const list = [...new Set(urls)];
+  copy(list.join('\n'));
+  console.log(list.length + ' links copied\n' + list.join('\n'));
+})();
