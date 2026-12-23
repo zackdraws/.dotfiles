@@ -1,7 +1,3 @@
--- hyprland.lua (migrated from hyprland.conf for Hyprland >= 0.55)
--- Place at ~/.config/hypr/hyprland.lua
--- Docs: https://wiki.hypr.land/
-
 ------------------
 ---- PROGRAMS ----
 ------------------
@@ -16,7 +12,7 @@ local mainMod     = "SUPER"
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("awww-daemon")
-    hl.exec_cmd("awww img /home/ok/Pictures/wallpapers/chiikawa/01.jpg")
+    hl.exec_cmd("awww img /home/ok/Pictures/wallpapers/chiikawa/014.jpg")
     -- hl.exec_cmd("nm-applet &")
     -- hl.exec_cmd("firefox")
 end)
@@ -136,7 +132,7 @@ hl.device({
 -----------------------
 ---- KEYBINDINGS ------
 -----------------------
-hl.bind("SUPER + Q", hl.dsp.exec_cmd("zen-browser"))
+hl.bind("SUPER + Q", hl.dsp.exec_cmd("google-chrome-stable"))
 hl.bind("SUPER + G", hl.dsp.exec_cmd(web))
 hl.bind("SUPER + L", hl.dsp.exec_cmd("kitty"))
 hl.bind("SUPER + P", hl.dsp.exec_cmd("blender"))
@@ -148,7 +144,7 @@ hl.bind("CTRL + ALT + M", hl.dsp.exec_cmd("wtype -k Return"))
 hl.bind("SUPER + R", hl.dsp.exec_cmd("rofi -show run"))
 hl.bind("SUPER + T", hl.dsp.exec_cmd("rofi -show run"))
 hl.bind("SUPER + Y", hl.dsp.exec_cmd("rofi -show run"))
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("rofi -show filebrowser"))
+hl.bind("SUPER + A", hl.dsp.exec_cmd("exec ;rofi -show filebrowser"))
 
 -- Window management
 hl.bind("SUPER + W", hl.dsp.window.close())

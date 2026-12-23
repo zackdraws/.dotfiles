@@ -1,0 +1,5 @@
+xdg-mime default mpv.desktop video/mp4
+xdg-mime default mpv.desktop video/x-matroska   # .mkv
+xdg-mime default mpv.desktop video/webm
+xdg-mime default mpv.desktop video/x-msvideo    # .avi
+xdg-mime default mpv.desktop video/quicktime    # .mov

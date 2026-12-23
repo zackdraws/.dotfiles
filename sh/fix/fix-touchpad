@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Touchpad check and safe fixes for Arch Linux. Run: sudo bash fix-touchpad.sh
+# Changes made: may install input packages and reload touchpad drivers (until reboot).
+[ "$EUID" -eq 0 ] || { echo "Run with: sudo bash $0"; exit 1; }
+LOG="$PWD/touchpad-report.txt"
+exec > >(tee "$LOG") 2>&1
+
+found() { grep -iE 'Name=.*(touchpad|synaptics|elan|glidepoint|trackpad)' /proc/bus/input/devices; }
+
+echo "== System =="
+uname -r
+cat /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/product_name 2>/dev/null
+cat /proc/cmdline
+
+echo "== Running kernel modules =="
+if [ ! -d "/usr/lib/modules/$(uname -r)" ]; then
+  echo "Kernel was updated but not rebooted. Reboot, then run this again."
+  exit 0
+fi
+
+echo "== Packages =="
+pkgs=(libinput)
+pacman -Qq xorg-server &>/dev/null && pkgs+=(xf86-input-libinput)
+pacman -S --needed --noconfirm "${pkgs[@]}" || echo "Install failed (check internet)."
+
+echo "== Reloading drivers =="
+if ! found; then
+  modprobe -r psmouse 2>/dev/null; modprobe psmouse
+  modprobe -r i2c_hid_acpi 2>/dev/null; modprobe i2c_hid_acpi
+  sleep 3
+fi
+
+echo "== Input devices =="
+grep '^N:' /proc/bus/input/devices
+
+echo "== Blacklisted input drivers =="
+grep -rsE '^blacklist +(psmouse|i2c|hid)' /etc/modprobe.d /usr/lib/modprobe.d
+
+echo "== Kernel messages =="
+dmesg | grep -iE 'touchpad|synaptics|elan|i2c.hid|i2c_designware|psmouse|i8042' | tail -n 40
+
+echo "== Result =="
+if found; then
+  echo "Linux SEES the touchpad. If it still doesn't move the pointer, check that"
+  echo "it is enabled in your desktop settings and toggle the touchpad Fn key."
+else
+  echo "Linux does NOT see the touchpad. This is a driver or firmware problem."
+fi
+echo "Report saved to $LOG"

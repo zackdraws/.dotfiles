@@ -329,6 +329,23 @@ Key bindings:
 - { - Swap the current tab with the previous tab
 - } - Swap the current tab with the next tab
 
+how to set up to open something create a new file ~/local/share/applications/example.desktop
+
+[Desktop Entry]
+Type=Application
+Name= - name 
+Exec=your-command %F
+Terminal=true
+MimeType=text/plain;
+
+%F is for a single use 
+
+xdg-mime query filetype /path/to/your/file
+
+xdg-mime default my-cli-tool.desktop <mime/type>
+update-desktop-database ~/.local/share/applications/
+
+now when you need to open a file from yazi it will open with that command
 Broot - look through files in terminal
 
 Zoxide - quick search for files
@@ -837,7 +854,7 @@ emacs is m-x httpd-serve-directory
    - download cloudflared
    - run
    '' cloudflared tunnel --url http://127.0.0.1:3923''
-   - more info here https://github.com/9001/copyparty#at-home
+;6u;6u;6u;6u;6u   - more info here https://github.com/9001/copyparty#at-home
 
 ## beets
    - beets is for tagging songs using python 
@@ -953,3 +970,5 @@ for displaying videos typing in DISPLAY=:0 and the command and it will display o
 Blender note -
 
 use n for seperate camera in different window
+
+
