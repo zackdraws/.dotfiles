@@ -12,7 +12,7 @@ local mainMod     = "SUPER"
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("awww-daemon")
-    hl.exec_cmd("awww img /home/ok/Pictures/wallpapers/chiikawa/014.jpg")
+    hl.exec_cmd("awww img /home/ok/ref/Layout/Mountain_References/Layout-_Mountain_-Cloud_Reference.jpg")
     -- hl.exec_cmd("nm-applet &")
     -- hl.exec_cmd("firefox")
 end)
