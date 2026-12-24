@@ -1,4 +1,5 @@
 ;; -*- lexical-binding: t; -*-
+
 ;; shortcuts
 (require 'seq)
 (when (display-graphic-p)
@@ -129,10 +130,14 @@
 (require 'simple-httpd)
 ;;(require 'magit)
 ;; org
+
+
 (setq org-startup-with-inline-images t
       org-image-actual-width (list 1200)
-      org-duration-format 'h:mm
-      (setq org-roam-directory (file-truename "~/ok/org"))
+      org-duration-format 'h:mm)
+
+(setq org-roam-directory (file-truename "~/ok/org"))
+
 (use-package org-roam)
 (use-package org-roam-ui)
   (setq org-roam-ui-sync-theme t
