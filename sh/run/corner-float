@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+corner=${1:-tl}
+margin=10   
+
+case $corner in
+  br|bl|tr|tl) ;;
+  *) echo "usage: ${0##*/} [br|bl|tr|tl]" >&2; exit 1 ;;
+esac
+
+win=$(hyprctl activewindow -j)
+addr=$(jq -r '.address // empty' <<<"$win")
+[[ -n $addr ]] || exit 0
+sel="window = \"address:$addr\""
+
+dispatch() { hyprctl dispatch "$1" >/dev/null; }
+
+if [[ $(jq -r '.pinned' <<<"$win") == true ]]; then
+  dispatch "hl.dsp.window.pin({ $sel })"
+  dispatch "hl.dsp.window.float({ action = \"unset\", $sel })"
+  exit 0
+fi
+
+
+read -r x y w h < <(
+  hyprctl monitors -j | jq -r --argjson id "$(jq '.monitor' <<<"$win")" --argjson m "$margin" '
+    .[] | select(.id == $id)
+    | (if .transform % 2 == 1 then [.height, .width] else [.width, .height] end) as [$pw, $ph]
+    | (($pw / .scale) - .reserved[0] - .reserved[2]) as $uw
+    | (($ph / .scale) - .reserved[1] - .reserved[3]) as $uh
+    | [.x + .reserved[0], .y + .reserved[1], $uw, $uh]
+    | map(floor) | @tsv'
+)
+
+ww=$(( w / 5 - margin ))
+wh=$(( h / 2 - margin ))
+
+px=$(( x + margin ))
+py=$(( y + margin ))
+if [[ $corner == ?r ]]; then px=$(( x + w - ww - margin )); fi
+if [[ $corner == b? ]]; then py=$(( y + h - wh - margin )); fi
+
+dispatch "hl.dsp.window.float({ action = \"set\", $sel })"
+dispatch "hl.dsp.window.resize({ x = $ww, y = $wh, $sel })"
+dispatch "hl.dsp.window.move({ x = $px, y = $py, $sel })"
+dispatch "hl.dsp.window.pin({ $sel })"
