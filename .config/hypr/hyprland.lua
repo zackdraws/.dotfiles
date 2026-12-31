@@ -1,10 +1,7 @@
 ------------------
 ---- PROGRAMS ----
 ------------------
-local fileManager = "nautilus"
-local menu        = "wofi --show run"
-local web         = "zen-browser"
-local mainMod     = "SUPER"
+local mainMod = "SUPER"
 
 -----------------
 ---- AUTOSTART --
@@ -13,6 +10,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("awww img /home/ok/ref/Layout/Mountain_References/Layout-_Mountain_-Cloud_Reference.jpg")
+    hl.exec_cmd("wl-paste --type text --watch ~/.local/bin/jd-clip")
     -- hl.exec_cmd("nm-applet &")
     -- hl.exec_cmd("firefox")
 end)
@@ -26,53 +24,110 @@ hl.env("XDG_SESSION_DESKTOP", "hyprland")
 hl.env("GDK_SCALE", "1")
 hl.env("GDK_DPI_SCALE", "1")
 
+------------------
+---- MONITOR -----
+------------------
+hl.monitor({
+    output = "eDP-1", -- Or "" to apply to any monitor
+    mode = "preferred",
+    position = "auto",
+    scale = 1,
+})
+
+--------------------------------
+---- SCROLLING GRID LAYOUT -----
+--------------------------------
+local COLUMNS = 4
+-- local HEIGHTS = { 0.2, 0.6, .5 }  -- tile heights as a fraction of the screen
+local ROW_HEIGHT = 0.6             -- tile height as a fraction of the screen, when there are 2+ rows
+local STEP = 200                   -- pixels per scroll
+local offset = 0
+
+hl.layout.register("masonry", {
+    recalculate = function(ctx)
+        local n = #ctx.targets
+        if n == 0 then return end
+
+        local cols = math.min(COLUMNS, n)
+        local area = ctx.area
+        local rows = math.ceil(n / cols)
+        local width = area.w / cols
+        local height = rows == 1 and area.h or area.h * ROW_HEIGHT
+        local used, boxes = {}, {}
+
+        for i = 1, n do
+            local c = (i - 1) % cols + 1
+            local y = used[c] or 0
+            boxes[i] = { x = area.x + (c - 1) * width, y = y, w = width, h = height }
+            used[c] = y + height
+        end
+
+        local tallest = 0
+        for c = 1, cols do tallest = math.max(tallest, used[c]) end
+        offset = math.max(0, math.min(offset, tallest - area.h))
+
+        for i, target in ipairs(ctx.targets) do
+            local box = boxes[i]
+            box.y = area.y + box.y - offset
+            target:place(box)
+        end
+    end,
+
+    layout_msg = function(ctx, msg)
+        if msg == "down" then
+            offset = offset + STEP
+        elseif msg == "up" then
+            offset = offset - STEP
+        else
+            return false
+        end
+        return true
+    end,
+})
+
 -------------------
 ---- LOOK & FEEL --
 -------------------
 hl.config({
     general = {
-        gaps_in  = 6,
-        gaps_out = 9,
-        border_size = 4,
+        gaps_in  = 5,   -- 3 or more windows
+        gaps_out = 5,
+        border_size = 2,
 
         col = {
-            active_border   = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
-            inactive_border = "rgba(595959aa)",
+            active_border   = "rgba(ffffff44)",
+            inactive_border = "rgba(00000033)",
         },
 
         resize_on_border = false,
         allow_tearing = false,
-        layout = "dwindle",
+        layout = "lua:masonry",
     },
 
     decoration = {
-        rounding = 10,
+        rounding = 12,
         rounding_power = 2,
 
         active_opacity = 1.0,
-        inactive_opacity = 1.0,
+        inactive_opacity = 0.97,
 
         shadow = {
             enabled = true,
-            range = 4,
-            render_power = 3,
-            color = "rgba(1a1a1aee)",
+            range = 0,
+            render_power = 4,
+            color = "rgba(00000066)",
         },
 
         blur = {
             enabled = true,
-            size = 3,
-            passes = 1,
+            size = 2,
+            passes = 3,
             vibrancy = 0.1696,
         },
     },
 
     animations = {
         enabled = true,
-    },
-
-    master = {
-        new_status = "master",
     },
 
     misc = {
@@ -90,6 +145,10 @@ hl.config({
         },
     },
 })
+
+-- Bigger margins with one or two windows
+ hl.workspace_rule({ workspace = "w[tv1]", gaps_out = { top = 40, bottom = 50, left = 200, right = 200 } })
+-- hl.workspace_rule({ workspace = "w[tv2]", gaps_out = { top = 120, bottom = 20, left = 150, right = 150 } })
 
 ----------------------
 ---- ANIMATIONS ------
@@ -133,24 +192,35 @@ hl.device({
 ---- KEYBINDINGS ------
 -----------------------
 hl.bind("SUPER + Q", hl.dsp.exec_cmd("google-chrome-stable"))
-hl.bind("SUPER + G", hl.dsp.exec_cmd(web))
-hl.bind("SUPER + L", hl.dsp.exec_cmd("kitty"))
+hl.bind("SUPER + W", hl.dsp.window.close())
+hl.bind("SUPER + E", hl.dsp.exec_cmd("rofi -show window"))
+hl.bind("SUPER + R", hl.dsp.exec_cmd("rofi -show run"))
+-- T puts out text already
+-- Y also just puts out random text 
+-- and u
+-- same as I O 
 hl.bind("SUPER + P", hl.dsp.exec_cmd("blender"))
+hl.bind("SUPER + A", hl.dsp.exec_cmd("rofi -show filebrowser"))
+hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+
+hl.bind("SUPER + G", hl.dsp.exec_cmd("corner-float"))
+-- H 
 hl.bind("SUPER + J", hl.dsp.exec_cmd("record.sh"))
+-- k 
+hl.bind("SUPER + L", hl.dsp.exec_cmd("kitty"))
+-- z
+-- x
+-- c
+hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }))
+-- b ;9u
+-- n ;9u
 hl.bind("SUPER + M", hl.dsp.exec_cmd("wtype -k Return"))
 hl.bind("CTRL + ALT + M", hl.dsp.exec_cmd("wtype -k Return"))
+hl.bind("SUPER + space", hl.dsp.exec_cmd("rofi -show drun"))
 
--- Launchers (R, T and Y all open the same rofi run menu, as in your old config)
-hl.bind("SUPER + R", hl.dsp.exec_cmd("rofi -show run"))
-hl.bind("SUPER + T", hl.dsp.exec_cmd("rofi -show run"))
-hl.bind("SUPER + Y", hl.dsp.exec_cmd("rofi -show run"))
-hl.bind("SUPER + A", hl.dsp.exec_cmd("exec ;rofi -show filebrowser"))
-
--- Window management
-hl.bind("SUPER + W", hl.dsp.window.close())
-hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind("SUPER + E", hl.dsp.layout("togglesplit"))
-hl.bind(mainMod .. " + F", hl.dsp.layout("swapsplit"))
+-- Scroll the grid
+hl.bind("SUPER + period", hl.dsp.layout("down"))
+hl.bind("SUPER + comma",  hl.dsp.layout("up"))
 
 -- Resize active window
 hl.bind("SUPER + CTRL + left",  hl.dsp.window.resize({ x = -40, y = 0,  relative = true }))
@@ -203,18 +273,11 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 -----------------------------------
 -- Ignore maximize requests from apps:
 -- hl.window_rule({ name = "suppress-maximize-events", match = { class = ".*" }, suppress_event = "maximize" })
-
--- Smart gaps / no gaps when only one window:
--- hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
--- hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
--- hl.window_rule({ match = { float = false, workspace = "w[tv1]" }, border_size = 0 })
--- hl.window_rule({ match = { float = false, workspace = "w[tv1]" }, rounding = 0 })
--- hl.window_rule({ match = { float = false, workspace = "f[1]" },   border_size = 0 })
--- hl.window_rule({ match = { float = false, workspace = "f[1]" },   rounding = 0 })
-hl.monitor({
-  output = "eDP-1", -- Or "" to apply to any monitor
-  mode = "preferred",
-  position = "auto",
-  scale = 1,
+hl.window_rule({
+    name = "big-chrome-blender",
+    match = { class = "^(google-chrome|[Bb]lender)$" },
+    scrolling_width = 0.9,
+    tile = true,
+    size = { "(monitor_w*0.9)", "(monitor_h*0.9)" },
+    center = true,
 })
-
