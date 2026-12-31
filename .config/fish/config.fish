@@ -22,7 +22,6 @@ if test "$MSYSTEM" = UCRT64
         set -gx TERM_PROGRAM mintty
     end
 end
-export LEDGER_FILE=~/finance/2026.journal
 zoxide init fish | source
 set -gx GDK_SCALE 2 #GWSL
 if test "$MSYSTEM" = UCRT64; and not set -q TMUX; and not set -q TERM
@@ -50,6 +49,11 @@ alias compress_v="compress_video.sh"
 alias ok="mkto.sh"
 alias yt="mov-cli -s youtube.yt-dlp"
 alias ytd="mov-cli -s youtube.yt-dlp -d"
+alias gh-s="git status"
+alias gha="git add"
+alias ghaa="git add ."
+alias ghp="git push"
+alias update="sudo pacman -Syu"
 function e
     emacs -nw $argv
 end
@@ -79,11 +83,16 @@ function watch-clipboard --description "Automatically convert Windows paths in c
                     set unixpath "/$drive/$rest"
                     # Update clipboard
                     echo $unixpath | clip.exe
-                    echo "✅ Converted clipboard path: $unixpath"
+                    echo "$unixpath"
             end
         end
         sleep 0.5
     end
 end
 
+set -e -g LEDGER_FILE
+set -Ux LEDGER_FILE /home/ok/journals/all.journal
+
 oh-my-posh init fish --config ~/.config/oh-my-posh/themes/bubbles.omp.json | source
+function fish_greeting
+end
